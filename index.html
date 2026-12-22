@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UCAO-UUT Togo — Carte de Visite Numérique</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-bg-hover: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Arrière-plan liquide animé */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.65;
+      animation: float 14s infinite ease-in-out alternate;
+    }
+
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, #0284c7, #1d4ed8);
+      top: 10%;
+      left: 15%;
+    }
+
+    .orb-2 {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, #6366f1, #a855f7);
+      bottom: 10%;
+      right: 12%;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, #06b6d4, #10b981);
+      top: 50%;
+      left: 55%;
+      animation-delay: -9s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -40px) scale(1.08); }
+      100% { transform: translate(-25px, 25px) scale(0.95); }
+    }
+
+    /* Carte Liquid Glass */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 410px;
+      padding: 32px 26px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px var(--glass-highlight),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+      transition: transform 0.2s ease-out;
+      transform-style: preserve-3d;
+    }
+
+    /* Reflet dynamique au survol */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      background: radial-gradient(
+        circle at var(--mouse-x, 50%) var(--mouse-y, 0%),
+        rgba(255, 255, 255, 0.16),
+        transparent 60%
+      );
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    /* En-tête & Avatar */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .avatar-ring {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), rgba(255, 255, 255, 0.5));
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .name {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .role {
+      font-size: 0.88rem;
+      color: var(--accent-1);
+      font-weight: 500;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .location {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Boutons d'action rapide (Grid) */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 8px;
+      border-radius: 18px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 500;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.25s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--glass-bg-hover);
+      transform: translateY(-2px);
+      border-color: var(--glass-highlight);
+    }
+
+    .action-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent-1);
+    }
+
+    .action-btn.web svg {
+      stroke: var(--accent-green);
+    }
+
+    /* Liste des coordonnées détaillées */
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.2s ease;
+    }
+
+    .contact-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      overflow: hidden;
+    }
+
+    .contact-link span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .contact-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .contact-icon svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--text-main);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Bouton principal Enregistrer Contact (vCard) */
+    .save-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(129, 140, 248, 0.35));
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow:
+        0 10px 25px -5px rgba(56, 189, 248, 0.3),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: all 0.25s ease;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.5), rgba(129, 140, 248, 0.5));
+      box-shadow: 0 14px 30px -5px rgba(56, 189, 248, 0.45);
+    }
+
+    .save-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-highlight);
+      color: var(--text-main);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 380px) {
+      .card { padding: 24px 18px; }
+      .name { font-size: 1.28rem; }
+      .action-btn { padding: 12px 6px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="liquid-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="card" id="glassCard">
+    <header class="header">
+      <div class="avatar-ring">
+        <img src="https://ucao-uut.tg/_next/image/?url=/images/96.jpg&w=3840&q=75" alt="Campus UCAO-UUT Togo" class="avatar">
+      </div>
+      <h1 class="name">UCAO-UUT Togo</h1>
+      <p class="role">Université Catholique de l'Afrique de l'Ouest — Unité Universitaire au Togo</p>
+      <div class="location">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>Sanguéra, Agoè-Nyivé 5, Lomé, Togo</span>
+      </div>
+    </header>
+
+    <!-- Boutons d'action rapide -->
+    <section class="quick-actions" aria-label="Actions rapides">
+      <a href="tel:+22896803167" class="action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        <span>Appeler</span>
+      </a>
+
+      <a href="mailto:contact@ucao-uut.tg" class="action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="16" x="2" y="4" rx="2"/>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+        <span>E-mail</span>
+      </a>
+
+      <a href="https://ucao-uut.tg" target="_blank" rel="noopener noreferrer" class="action-btn web">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+          <path d="M2 12h20"/>
+        </svg>
+        <span>Site Web</span>
+      </a>
+    </section>
+
+    <!-- Coordonnées & Liens -->
+    <section class="contact-list" aria-label="Coordonnées">
+      <div class="contact-item">
+        <a href="tel:+22896803167" class="contact-link">
+          <div class="contact-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+              <path d="M12 18h.01"/>
+            </svg>
+          </div>
+          <span>+228 96 80 31 67 / 69</span>
+        </a>
+        <button class="copy-btn" data-copy="+22896803167" title="Copier le numéro" aria-label="Copier le numéro">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="contact-item">
+        <a href="mailto:contact@ucao-uut.tg" class="contact-link">
+          <div class="contact-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>
+            </svg>
+          </div>
+          <span>contact@ucao-uut.tg</span>
+        </a>
+        <button class="copy-btn" data-copy="contact@ucao-uut.tg" title="Copier l'e-mail" aria-label="Copier l'e-mail">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="contact-item">
+        <a href="mailto:scolarite@ucao-uut.tg" class="contact-link">
+          <div class="contact-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <span>scolarite@ucao-uut.tg</span>
+        </a>
+        <button class="copy-btn" data-copy="scolarite@ucao-uut.tg" title="Copier l'e-mail de la scolarité" aria-label="Copier l'e-mail de la scolarité">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="contact-item">
+        <a href="https://ucao-uut.tg" target="_blank" rel="noopener noreferrer" class="contact-link">
+          <div class="contact-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+              <path d="M2 12h20"/>
+            </svg>
+          </div>
+          <span>https://ucao-uut.tg</span>
+        </a>
+        <button class="copy-btn" data-copy="https://ucao-uut.tg" title="Copier le site web" aria-label="Copier le site web">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bouton Téléchargement vCard -->
+    <button class="save-btn" id="saveContactBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <line x1="19" x2="19" y1="8" y2="14"/>
+        <line x1="22" x2="16" y1="11" y2="11"/>
+      </svg>
+      <span>Enregistrer le contact</span>
+    </button>
+  </main>
+
+  <div class="toast" id="toast">Copié dans le presse-papiers</div>
+
+  <script>
+    const card = document.getElementById('glassCard');
+    const toast = document.getElementById('toast');
+
+    // Effet reflet lumineux + légère inclinaison 3D sur ordinateur
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      card.style.setProperty('--mouse-x', `${x}px`);
+      card.style.setProperty('--mouse-y', `${y}px`);
+
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -4;
+      const rotateY = ((x - centerX) / centerX) * 4;
+
+      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+    });
+
+    // Notification Toast
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    // Boutons de copie rapide
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy');
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Copié : ' + text);
+        } catch {
+          showToast('Impossible de copier');
+        }
+      });
+    });
+
+    // Génération et téléchargement de la fiche contact (.vcf)
+    document.getElementById('saveContactBtn').addEventListener('click', () => {
+      const vcard = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'N:UCAO-UUT;Togo;;;',
+        'FN:UCAO-UUT Togo',
+        "ORG:Université Catholique de l'Afrique de l'Ouest - Unité Universitaire au Togo",
+        'TEL;TYPE=WORK,VOICE:+22896803167',
+        'TEL;TYPE=WORK,VOICE:+22896803169',
+        'EMAIL;TYPE=PREF,INTERNET:contact@ucao-uut.tg',
+        'EMAIL;TYPE=INTERNET:scolarite@ucao-uut.tg',
+        'ADR;TYPE=WORK:;;UCAO Sanguéra, Agoè-Nyivé 5;Lomé;;01 BP 1502;Togo',
+        'URL:https://ucao-uut.tg',
+        'END:VCARD'
+      ].join('\n');
+
+      const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'UCAO_UUT_Togo.vcf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Fiche contact téléchargée');
+    });
+  </script>
+</body>
+</html>
